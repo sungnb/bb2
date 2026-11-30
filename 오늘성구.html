@@ -1190,22 +1190,18 @@ result = result.replace(/\([^)]*\)/g, "");
   
   // 2-2. 괄호 밖에 있는 성구를 음성 읽기용으로 변환
 const speechReferencePattern = new RegExp(
-  `(${bookPattern})\\s*(\\d+)\\s*:\\s*(\\d+)(?:\\s*[-–]\\s*(\\d+))?(?:\\s*,\\s*(\\d+))?`,
+  `(${bookPattern})\\s*(\\d+)\\s*:\\s*(\\d+)(?:\\s*[-–]\\s*(\\d+))?`,
   "g"
 );
 
 result = result.replace(
   speechReferencePattern,
-  (match, book, chapter, verse, endVerse, nextVerse) => {
+  (match, book, chapter, verse, endVerse) => {
 
     let reading = `${book} ${chapter}장 ${verse}절`;
 
     if (endVerse) {
       reading += `에서 ${endVerse}절`;
-    }
-
-    if (nextVerse) {
-      reading += `과 ${nextVerse}절`;
     }
 
     return reading;
