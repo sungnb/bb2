@@ -1188,7 +1188,20 @@ function convertSpeechReferences(text) {
   // 2-1. 괄호로 시작하면 닫는 괄호까지 내용 전체 제거
 result = result.replace(/\([^)]*\)/g, "");
   
-  // 2-2. 괄호 밖에 있는 성구를 음성 읽기용으로 변환
+  // 2-2. 괄호 밖 성구를 한글 숫자 발음으로 변환
+
+function numberToKorean(num) {
+  const digits = [
+    "영", "일", "이", "삼", "사",
+    "오", "육", "칠", "팔", "구"
+  ];
+
+  return String(num)
+    .split("")
+    .map(n => digits[Number(n)])
+    .join("");
+}
+
 const speechReferencePattern = new RegExp(
   `(${bookPattern})\\s*(\\d+)\\s*:\\s*(\\d+)(?:\\s*[-–]\\s*(\\d+))?`,
   "g"
@@ -1198,10 +1211,12 @@ result = result.replace(
   speechReferencePattern,
   (match, book, chapter, verse, endVerse) => {
 
-    let reading = `${book} ${chapter}장 ${verse}절`;
+    let reading =
+      `${book} ${numberToKorean(chapter)}장 ` +
+      `${numberToKorean(verse)}절`;
 
     if (endVerse) {
-      reading += `에서 ${endVerse}절`;
+      reading += `에서 ${numberToKorean(endVerse)}절`;
     }
 
     return reading;
