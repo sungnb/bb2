@@ -1184,9 +1184,33 @@ function convertSpeechReferences(text) {
   );
 
     result = result.replace(referencePattern, "");
-  
-// 2-1. 괄호로 시작하면 닫는 괄호까지 내용 전체 제거
+
+  // 2-1. 괄호로 시작하면 닫는 괄호까지 내용 전체 제거
 result = result.replace(/\([^)]*\)/g, "");
+  
+  // 2-2. 괄호 밖에 있는 성구를 음성 읽기용으로 변환
+const speechReferencePattern = new RegExp(
+  `(${bookPattern})\\s*(\\d+)\\s*:\\s*(\\d+)(?:\\s*[-–]\\s*(\\d+))?(?:\\s*,\\s*(\\d+))?`,
+  "g"
+);
+
+result = result.replace(
+  speechReferencePattern,
+  (match, book, chapter, verse, endVerse, nextVerse) => {
+
+    let reading = `${book} ${chapter}장 ${verse}절`;
+
+    if (endVerse) {
+      reading += `에서 ${endVerse}절`;
+    }
+
+    if (nextVerse) {
+      reading += `과 ${nextVerse}절`;
+    }
+
+    return reading;
+  }
+);
   
 // 3. 마지막 파수대 참조 부분만 제외
 // 예: 「파24.04」 18면 13-14항
