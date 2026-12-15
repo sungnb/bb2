@@ -427,6 +427,17 @@ body.dark-mode #content .notice-text {
 .group-top-buttons button.active {
   background: #35536d;
 }
+  /* 준비중 안내 */
+.coming-soon {
+  min-height: 250px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 26px;
+  font-weight: 900;
+  color: #245477;
+  text-align: center;
+}
   
 </style>
 </head>
@@ -493,10 +504,11 @@ body.dark-mode #content .notice-text {
 
   </div>
 
-  <main id="content">
-  <p id="loadingMessage">알림을 불러오는 중입니다…</p>
+<main id="content">
+  <div class="coming-soon">
+    준비중입니다.
+  </div>
 </main>
-
 <!-- 하단 고정 메뉴 -->
 <div class="group-top-buttons">
 
@@ -723,7 +735,7 @@ function loadNotices(data) {
       (getLatestNoticeDate(b.month) || 0) -
       (getLatestNoticeDate(a.month) || 0)
     )
-    .slice(0, 3);
+    .slice(0, 1);
 
   recentDateData.forEach(dateData => {
 
@@ -738,75 +750,82 @@ function loadNotices(data) {
 
     monthBox.appendChild(monthTitle);
 
-    // 해당 날짜의 광고들
-    (dateData.sections || []).forEach(section => {
+ // 해당 날짜의 광고들
+(dateData.sections || []).forEach(section => {
 
-      // 광고 하나를 담는 별도 영역
-      const noticeBox = document.createElement("div");
+  // 광고 하나를 담는 별도 영역
+  const noticeBox = document.createElement("div");
 
-      // 광고 제목
-      const sectionTitle = document.createElement("h3");
-      sectionTitle.className = "notice-section-title";
-      sectionTitle.textContent = section.title || "";
+ // 모든 광고는 준비중 문구만 표시
+const message = document.createElement("p");
+message.className = "notice-text";
+message.textContent = "준비중입니다.";
+message.style.textAlign = "center";
+message.style.fontWeight = "800";
 
-      noticeBox.appendChild(sectionTitle);
+noticeBox.appendChild(message);
+monthBox.appendChild(noticeBox);
+return;
 
-      // 해당 광고의 음성 읽기 내용
-      let speechText = section.title || "";
+  // 광고 제목
+  const sectionTitle = document.createElement("h3");
+  sectionTitle.className = "notice-section-title";
+  sectionTitle.textContent = section.title || "";
 
-      // 본문을 시트 순서대로 표시
-      (section.contents || []).forEach(text => {
+  noticeBox.appendChild(sectionTitle);
 
-        // 빈 내용은 표시하지 않음
-        if (!String(text || "").trim()) {
-          return;
-        }
+  // 해당 광고의 음성 읽기 내용
+  let speechText = section.title || "";
 
-        const paragraph = document.createElement("p");
-        paragraph.className = "notice-text";
+  // 본문을 시트 순서대로 표시
+  (section.contents || []).forEach(text => {
 
-        // 본문 내용 유지
-        paragraph.textContent = String(text);
+    if (!String(text || "").trim()) {
+      return;
+    }
 
-        // 2번, 3번 등 번호가 시작되는 본문 위에 간격 추가
-        const numberMatch = String(text)
-          .trim()
-          .match(/^(\d+)\s*[.)]/);
+    const paragraph = document.createElement("p");
+    paragraph.className = "notice-text";
+    paragraph.textContent = String(text);
 
-        if (numberMatch && Number(numberMatch[1]) >= 2) {
-          paragraph.classList.add("numbered-notice");
-        }
+    const numberMatch = String(text)
+      .trim()
+      .match(/^(\d+)\s*[.)]/);
 
-        noticeBox.appendChild(paragraph);
+    if (numberMatch && Number(numberMatch[1]) >= 2) {
+      paragraph.classList.add("numbered-notice");
+    }
 
-        // 음성 읽기 내용에 추가
-        speechText += "\n" + String(text);
+    noticeBox.appendChild(paragraph);
 
-      });
-
-      // 광고별 재생 버튼
-      const playButton = document.createElement("button");
-      playButton.type = "button";
-      playButton.className = "notice-play-button";
-      playButton.textContent = "▶ 재생";
-
-      playButton.onclick = function() {
-        toggleNoticeSpeech(playButton, speechText);
-      };
-
-      noticeBox.appendChild(playButton);
-
-      // 광고 하나를 날짜별 박스에 추가
-      monthBox.appendChild(noticeBox);
-
-    });
-
-    // 날짜별 박스 추가
-    content.appendChild(monthBox);
+    speechText += "\n" + String(text);
 
   });
 
-}
+  // 기존 광고별 재생 버튼
+  const playButton = document.createElement("button");
+  playButton.type = "button";
+  playButton.className = "notice-play-button";
+  playButton.textContent = "▶ 재생";
+
+  playButton.onclick = function() {
+    toggleNoticeSpeech(playButton, speechText);
+  };
+
+  noticeBox.appendChild(playButton);
+
+   // 광고 하나를 날짜별 박스에 추가
+  monthBox.appendChild(noticeBox);
+
+}); // 광고 목록 반복 종료
+
+  // 날짜별 박스를 화면에 추가
+  content.appendChild(monthBox);
+
+}); // 날짜 목록 반복 종료
+
+} // loadNotices 함수 종료
+
 
 function loadNoticesError() {
   document.getElementById("content").textContent =
