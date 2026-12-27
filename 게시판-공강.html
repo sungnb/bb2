@@ -1184,7 +1184,10 @@ content.appendChild(title);
 
 
   const subtitle = document.createElement("div");
-  subtitle.textContent = "토요일 오후 7:30";
+  subtitle.textContent =
+  (data[0] && data[0].meetingTime)
+    ? data[0].meetingTime
+    : "집회 시간 정보 없음";
   subtitle.style.textAlign = "center";
   subtitle.style.fontWeight = "bold";
   subtitle.style.marginBottom = "20px";
